@@ -330,22 +330,26 @@
       padding: 30px 0;
     }
 
-    /* ---------- Челлендж ---------- */
-    .chgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 14px; }
-    @media (max-width: 520px) {
-      .chgrid { grid-template-columns: repeat(6, 1fr); }
-    }
-    .chd { padding: 9px 0; background: var(--card); color: var(--mu); border: 1px solid var(--bd); border-radius: 10px; font-weight: 700; }
-    .chd.done { background: var(--ac2); border-color: var(--ac2); color: #fff; }
-    .chd.today { border: 2px solid var(--ac); color: var(--tx); }
-    .chd.miss { opacity: 0.6; }
-    .chd.future { opacity: 0.35; cursor: default; }
-
     /* ---------- Кнопки «Поделиться» ---------- */
     .share { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
     .share button { padding: 8px 12px; }
     .share-label { color: var(--mu); font-size: 14px; }
     .share-msg { color: var(--mu); font-size: 14px; }
+
+    /* ---------- Страницы-статьи (для поиска) ---------- */
+    .page-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 10px 0 4px; color: var(--mu); }
+    .brand { font-size: 24px; font-weight: 800; text-decoration: none; color: var(--ac); }
+    .article h1 { font-size: 28px; line-height: 1.25; margin: 14px 0 8px; }
+    .article h2 { font-size: 20px; margin: 28px 0 8px; }
+    .article p, .article li { line-height: 1.65; }
+    .article li { margin-bottom: 4px; }
+    .article a { color: var(--ac); }
+    .lead { color: var(--mu); font-size: 17px; }
+    .tpl { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 14px; font: inherit; font-size: 15px; line-height: 1.6; }
+    .tool, .cta { margin-top: 20px; }
+    .btn, .article a.btn { display: block; text-align: center; text-decoration: none; background: var(--ac); color: #fff; padding: 12px; border-radius: 10px; font-weight: 700; }
+    .links { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin: 22px 0 4px; font-size: 14px; color: var(--mu); }
+    .links a { color: var(--ac); }
 
     /* ---------- Утилиты ---------- */
     .mt0 { margin-top: 0; }
@@ -374,7 +378,6 @@
     <nav class="tabs" role="tablist" aria-label="Разделы">
       <button type="button" role="tab" data-tab="spend" aria-selected="true">💸 Траты</button>
       <button type="button" role="tab" data-tab="goals">🎯 Цели</button>
-      <button type="button" role="tab" data-tab="challenge">🔥 Челлендж</button>
       <button type="button" role="tab" data-tab="calc">🧮 Калькуляторы</button>
       <button type="button" role="tab" data-tab="letters">✉️ Письма</button>
       <button type="button" role="tab" data-tab="ai">🤖 AI</button>
@@ -424,13 +427,6 @@
       <div class="row"><input id="gn" placeholder="Цель, например: подушка безопасности"><input id="gt" type="number" min="1" placeholder="Сколько нужно"><input id="gs" type="number" min="0" placeholder="Уже накоплено"><button id="gadd">Добавить цель</button></div>
       <div id="gl"></div>
       </div>
-    </section>
-
-    <!-- ===== Раздел: 🔥 Челлендж ===== -->
-    <section class="panel" id="tab-challenge" role="tabpanel">
-      <!-- 30 дней без лишнего -->
-      <h2>🔥 30 дней без лишнего</h2>
-      <div class="c" id="chBox"></div>
     </section>
 
     <!-- ===== Раздел: 🧮 Калькуляторы ===== -->
@@ -563,7 +559,7 @@
     </section>
     </main>
 
-    <footer>Micn · прототип · данные хранятся только в вашем браузере · версия от 15.11.2026 · v8</footer>
+    <footer>Micn · прототип · данные хранятся только в вашем браузере · версия от 16.11.2026 · v9</footer>
   </div>
 
   <script>
@@ -734,8 +730,7 @@
             inc: 0,
             tx: [],
             goals: S.goals || [],
-            sit: S.sit,
-            ch: S.ch
+            sit: S.sit
         };
         save();
         render();
@@ -1891,150 +1886,6 @@
     }
 
     loadAnalytics(GOATCOUNTER);
-
-    /* ============================================================
-       Micn: Челлендж «30 дней без лишнего»
-       По одному маленькому заданию в день, серия дней, отметки о выполнении,
-       необязательная запись сэкономленной суммы и кнопка «Поделиться».
-       Данные хранятся в браузере (S.ch). Суммы в сообщение для друзей не попадают.
-       ============================================================ */
-
-    var CHALLENGE_TASKS = [
-        'Запишите все траты за сегодня, даже самые мелкие.',
-        'Найдите подписку, которой не пользуетесь, и отмените её.',
-        'Приготовьте обед или ужин дома вместо готовой еды.',
-        'Откажитесь сегодня от кофе или перекуса на ходу.',
-        'Составьте список продуктов и сходите в магазин только по списку.',
-        'Пройдите один маршрут пешком вместо такси или транспорта (если это безопасно).',
-        'Проверьте выписку или приложение банка: нет ли повторных или лишних списаний.',
-        'Не заходите сегодня в онлайн-магазины и на маркетплейсы.',
-        'Подождите 24 часа перед любой незапланированной покупкой.',
-        'Продайте или отдайте одну ненужную вещь.',
-        'Сравните тарифы связи и интернета: нет ли варианта дешевле для вас.',
-        'Отложите сегодня любую мелкую сумму в копилку.',
-        'Выпишите все ежемесячные платежи и их даты в один список.',
-        'Устройте день без покупок, кроме самого необходимого.',
-        'Сравните цены на привычные продукты в двух магазинах и выберите дешевле.',
-        'Посчитайте, сколько за неделю вы тратите на еду вне дома.',
-        'Отключите автоплатежи, которые вам не нужны.',
-        'Приготовьте блюдо из того, что уже есть дома.',
-        'Составьте бюджет на следующую неделю.',
-        'Проверьте, нет ли просрочек или штрафов, о которых вы забыли.',
-        'Найдите бесплатный вариант досуга на выходные.',
-        'Сравните цены на товары, которые покупаете регулярно (бытовые, лекарства).',
-        'Поставьте цель накопления и добавьте её во вкладку «Цели».',
-        'Приготовьте еду на 2–3 дня вперёд.',
-        'Проверьте скидки и бонусы по картам, которыми уже пользуетесь.',
-        'Не покупайте сегодня ничего «просто так».',
-        'Посчитайте, сколько удалось сэкономить с начала челленджа.',
-        'Расскажите близким о ваших финансовых планах на месяц.',
-        'Обновите бюджет с учётом того, что поняли за этот месяц.',
-        'Подведите итоги: какие три привычки вы оставите?'
-    ];
-
-    var chResetArmed = false; // «Начать заново» срабатывает со второго нажатия
-
-    // Сегодняшняя дата в виде 2026-11-15 (отдельной функцией, чтобы её можно было подменить в проверках)
-    function challengeToday() {
-        var d = new Date();
-        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-    }
-
-    // Номер дня челленджа: 1 в день старта, 2 на следующий день и так далее
-    function dayNumber(start, today) {
-        function utc(s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
-        return Math.round((utc(today) - utc(start)) / 86400000) + 1;
-    }
-
-    // Сколько заданий выполнено
-    function chDoneCount(ch) {
-        return Object.keys(ch.done).filter(function (k) { return ch.done[k]; }).length;
-    }
-
-    // Серия: сколько дней подряд выполнено. Сегодняшний день ещё можно выполнить, поэтому серия не рвётся
-    function chStreak(ch, dayNow) {
-        var d = Math.min(dayNow, 30);
-        if (!ch.done[d]) d -= 1;
-        var n = 0;
-        while (d >= 1 && ch.done[d]) { n++; d--; }
-        return n;
-    }
-
-    // Сколько всего сэкономлено (записывается вручную)
-    function chSaved(ch) {
-        return Object.keys(ch.saved).reduce(function (s, k) { return s + (ch.saved[k] || 0); }, 0);
-    }
-
-    // Рисует весь раздел «Челлендж» по текущему состоянию
-    function renderChallenge() {
-        var box = $('chBox'), ch = S.ch;
-        if (!ch) {
-            box.innerHTML = '<p class="note">30 дней, 30 маленьких заданий: по одному в день, без больших затрат. Они помогают заметить, куда уходят деньги, и привыкнуть тратить осознанно.</p>' +
-                '<button type="button" data-ch="start">🔥 Начать челлендж</button>';
-            return;
-        }
-        var dayNow = Math.max(1, dayNumber(ch.start, challengeToday()));
-        var done = chDoneCount(ch), streak = chStreak(ch, dayNow), saved = chSaved(ch);
-        var finished = dayNow > 30;
-        var shareText = 'Я в челлендже «30 дней без лишнего» на Micn: выполнено ' + done + ' из 30 заданий, серия ' + streak + ' дн. Попробуйте тоже:';
-        var h = '';
-
-        if (finished) {
-            h += '<h3 class="mt0">🎉 Челлендж завершён</h3><p>Выполнено заданий: <b>' + done + ' из 30</b>.' +
-                (saved > 0 ? ' Сэкономлено, по вашим записям: <b>' + f(saved) + '</b>.' : '') + '</p>';
-        } else {
-            h += '<div class="it" style="border:0"><b>День ' + dayNow + ' из 30</b><span>🔥 Серия: ' + streak + ' дн.</span></div>' +
-                '<div class="bar"><i style="width:' + Math.round(done / 30 * 100) + '%"></i></div>';
-            h += '<div class="tip"><b>Задание дня:</b> ' + esc(CHALLENGE_TASKS[dayNow - 1]) + '</div>';
-            if (ch.done[dayNow]) {
-                h += '<p>✅ Задание выполнено. Следующее откроется завтра.</p>';
-            } else {
-                h += '<button type="button" data-ch="done">Сделано ✅</button>';
-            }
-            h += '<div class="row mt10"><input id="chSaveIn" type="number" min="0" placeholder="Сколько сэкономили сегодня? (необязательно)">' +
-                '<button type="button" class="g2" data-ch="save">Записать</button></div>';
-            if (saved > 0) h += '<p class="note0 mt8">Сэкономлено за челлендж: <b>' + f(saved) + '</b></p>';
-        }
-
-        // Сетка из 30 дней: нажатие переключает отметку для прошедших дней и сегодняшнего
-        h += '<div class="chgrid">';
-        for (var d = 1; d <= 30; d++) {
-            var st = ch.done[d] ? 'done' : (d > dayNow ? 'future' : (d === dayNow ? 'today' : 'miss'));
-            var label = 'День ' + d + ': ' + (st === 'done' ? 'выполнено' : st === 'future' ? 'впереди' : st === 'today' ? 'сегодня' : 'пропущено');
-            h += '<button type="button" class="chd ' + st + '" data-ch="toggle" data-day="' + d + '" title="' + esc(CHALLENGE_TASKS[d - 1]) + '" aria-label="' + label + '"' + (d > dayNow ? ' disabled' : '') + '>' + d + '</button>';
-        }
-        h += '</div>';
-        h += shareBar(shareText);
-        h += '<div class="row mt12"><button type="button" class="g2" data-ch="reset">' + (chResetArmed ? 'Точно начать заново?' : (finished ? 'Начать заново' : 'Сбросить челлендж')) + '</button></div>';
-        box.innerHTML = h;
-    }
-
-    // Один обработчик для всех кнопок раздела
-    $('chBox').addEventListener('click', function (e) {
-        var b = e.target.closest ? e.target.closest('[data-ch]') : null;
-        if (!b) return;
-        var act = b.getAttribute('data-ch');
-        if (act !== 'reset') chResetArmed = false;
-        if (act === 'start') {
-            S.ch = { start: challengeToday(), done: {}, saved: {} };
-        } else if (act === 'done') {
-            S.ch.done[Math.max(1, dayNumber(S.ch.start, challengeToday()))] = true;
-        } else if (act === 'toggle') {
-            var day = +b.getAttribute('data-day');
-            S.ch.done[day] = !S.ch.done[day];
-        } else if (act === 'save') {
-            var v = num($('chSaveIn').value);
-            if (v > 0) S.ch.saved[Math.max(1, dayNumber(S.ch.start, challengeToday()))] = v;
-        } else if (act === 'reset') {
-            if (!chResetArmed) { chResetArmed = true; renderChallenge(); return; }
-            chResetArmed = false;
-            delete S.ch;
-        }
-        save();
-        renderChallenge();
-    });
-
-    renderChallenge();
 
     /* ============================================================
        Micn: Вкладки
